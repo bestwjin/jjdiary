@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cleanCreatedAt, cleanEvent, cleanSchedule, cleanTodo, cleanTravelStop, cleanTrip, mapRow, mapSchedule, mapTodo } from "./db.js";
+import { cleanCreatedAt, cleanEvent, cleanMemo, cleanSchedule, cleanTodo, cleanTravelStop, cleanTrip, mapMemo, mapRow, mapSchedule, mapTodo } from "./db.js";
 
 assert.equal(cleanEvent({ title: "설명회", school: "상명초등학교", date: "2026-10-12T00:00:00.000Z", type: "info-session" }).date, "2026-10-12");
 assert.equal(cleanEvent({ title: "", school: "상명초등학교", date: "2026-10-12" }), null);
@@ -69,6 +69,14 @@ assert.equal(mapTodo({ id: "12", title: "준비물", priority: "낮음", done: f
 assert.equal(mapTodo({ id: "12", title: "준비물", tag: "입학", requester: "김선생", done: false, created_at: "2026-09-29T00:00:00.000Z" }).tag, "입학");
 assert.equal(mapTodo({ id: "12", title: "준비물", done: true, created_at: "2026-09-29T00:00:00.000Z" }).progressStatus, "완료");
 assert.equal(mapTodo({ id: "12", title: "준비물", progress_status: "모니터링중", done: false, created_at: "2026-09-29T00:00:00.000Z" }).progressStatus, "모니터링중");
+assert.equal(cleanMemo({ title: "  회의 메모  ", body: " 내용 ", folder: " 업무 ", pinned: true }).title, "회의 메모");
+assert.equal(cleanMemo({ title: "회의", body: "첫째 줄\n둘째 줄", folder: "업무" }).body, "첫째 줄\n둘째 줄");
+assert.equal(cleanMemo({ title: "", body: "" }).title, "");
+assert.equal(cleanMemo({ pinned: true }), null);
+assert.equal(cleanMemo({ title: "메모", pinned: "true" }).pinned, true);
+assert.equal(cleanMemo({ title: "메모", folder: "가".repeat(50) }).folder.length, 40);
+assert.equal(mapMemo({ id: "7", title: "", body: "본문", folder: "업무", pinned: "t", created_at: "2026-12-03T04:00:00.000Z", updated_at: "2026-12-03T05:00:00.000Z" }).pinned, true);
+assert.equal(mapMemo({ id: "7", title: "제목", body: "", folder: "", pinned: false, created_at: new Date("2026-12-03T04:00:00.000Z"), updated_at: new Date("2026-12-03T05:00:00.000Z") }).updatedAt, "2026-12-03T05:00:00.000Z");
 assert.equal(cleanTrip({ title: "  다낭  ", place: " 베트남 ", startDate: "2026-11-01", endDate: "2026-11-05", memo: " 휴식 " }).title, "다낭");
 assert.equal(cleanTrip({ title: "다낭", startDate: "2026-11-05", endDate: "2026-11-01" }), null);
 assert.equal(cleanTrip({ title: "", startDate: "2026-11-01", endDate: "2026-11-05" }), null);

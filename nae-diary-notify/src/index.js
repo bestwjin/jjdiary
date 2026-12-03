@@ -1,5 +1,5 @@
 import builtinEvents from "./builtin-events.json" with { type: "json" };
-import { cancelTelegramOutbox, createCardUsage, createEvent, createMail, createSchedule, createTelegramOutbox, createTodo, createTravelStop, createTravelTrip, deleteCardUsage, deleteEvent, deleteMail, deleteSchedule, deleteTodo, deleteTravelStop, deleteTravelTrip, getAppSettings, getTelegramConfig, importCardUsages, isDatabaseConfigured, listCardUsages, listEvents, listMail, listSchedules, listTelegramOutbox, listTodos, listTravel, migrateEvents, syncMail, updateAppSettings, updateCardUsage, updateEvent, updateMail, updateSchedule, updateTodo, updateTravelStop, updateTravelTrip } from "./db.js";
+import { cancelTelegramOutbox, createCardUsage, createEvent, createMail, createMemo, createSchedule, createTelegramOutbox, createTodo, createTravelStop, createTravelTrip, deleteCardUsage, deleteEvent, deleteMail, deleteMemo, deleteSchedule, deleteTodo, deleteTravelStop, deleteTravelTrip, getAppSettings, getTelegramConfig, importCardUsages, isDatabaseConfigured, listCardUsages, listEvents, listMail, listMemos, listSchedules, listTelegramOutbox, listTodos, listTravel, migrateEvents, syncMail, updateAppSettings, updateCardUsage, updateEvent, updateMail, updateMemo, updateSchedule, updateTodo, updateTravelStop, updateTravelTrip } from "./db.js";
 import { getHolidays } from "./holidays.js";
 import { addDays, buildReminderMessage, eventsOn, isNotifyWindow, kstToday, normalizeEvents, schedulesOn } from "./logic.js";
 import { sendTelegramMessage } from "./telegram.js";
@@ -227,6 +227,54 @@ export default {
         const todo = await updateTodo(env, todoMatch[1], body);
         if (!todo) return json({ ok: false }, 404, request);
         return json({ ok: true, todo }, 200, request);
+      } catch (error) {
+        return dbError(error, request);
+      }
+    }
+
+    if (url.pathname === "/memos" && request.method === "GET") {
+      try {
+        const memos = await listMemos(env);
+        return json({ ok: true, memos }, 200, request);
+      } catch (error) {
+        return dbError(error, request);
+      }
+    }
+
+    if (url.pathname === "/memos" && request.method === "POST") {
+      if (!authorized(request, env)) return json({ ok: false }, 401, request);
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ ok: false }, 400, request);
+      }
+      try {
+        const memo = await createMemo(env, body);
+        if (!memo) return json({ ok: false }, 400, request);
+        return json({ ok: true, memo }, 200, request);
+      } catch (error) {
+        return dbError(error, request);
+      }
+    }
+
+    const memoMatch = url.pathname.match(/^\/memos\/(\d+)$/);
+    if (memoMatch && (request.method === "PUT" || request.method === "DELETE")) {
+      if (!authorized(request, env)) return json({ ok: false }, 401, request);
+      try {
+        if (request.method === "DELETE") {
+          await deleteMemo(env, memoMatch[1]);
+          return json({ ok: true }, 200, request);
+        }
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return json({ ok: false }, 400, request);
+        }
+        const memo = await updateMemo(env, memoMatch[1], body);
+        if (!memo) return json({ ok: false }, 404, request);
+        return json({ ok: true, memo }, 200, request);
       } catch (error) {
         return dbError(error, request);
       }

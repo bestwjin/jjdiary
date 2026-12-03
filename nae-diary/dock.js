@@ -34,6 +34,11 @@
       icon: appIcon("dock-todo", "#FACC15", "#047857", '<g transform="rotate(-42 16 16)"><rect x="13.1" y="5.4" width="5.8" height="15.2" rx="1.2" fill="#fff"/><rect x="13.1" y="5.4" width="5.8" height="3.4" rx="1.2" fill="#FDE047"/><path d="M13.1 18.4h5.8L16 24.4z" fill="#fff"/></g>')
     },
     {
+      href: "/memos",
+      label: "메모",
+      icon: appIcon("dock-memo", "#FBBF24", "#B45309", '<rect x="8.2" y="6.6" width="15.6" height="18.6" rx="2.2" fill="#fff"/><path fill="#FDE68A" d="M16.6 6.6h7.2v7.2H18.2c-.9 0-1.6-.7-1.6-1.6V6.6z"/><path fill="#F59E0B" d="M16.6 6.6v5.6c0 .9.7 1.6 1.6 1.6h5.6"/><rect x="11" y="16.2" width="8" height="1.5" rx=".7" fill="#D97706"/><rect x="11" y="19.2" width="5.6" height="1.5" rx=".7" fill="#D97706"/>')
+    },
+    {
       href: "/schedule",
       label: "스케쥴관리",
       icon: appIcon("dock-sched", "#FB7185", "#9F1239", '<rect x="7.2" y="8.4" width="17.6" height="15.2" rx="2.6" fill="#fff"/><rect x="7.2" y="8.4" width="17.6" height="4.4" fill="#FFE4E6"/><rect x="11" y="6.2" width="1.7" height="3.8" rx=".8" fill="#fff"/><rect x="19.3" y="6.2" width="1.7" height="3.8" rx=".8" fill="#fff"/><rect x="10.2" y="15.4" width="5.2" height="1.7" rx=".6" fill="#9F1239"/><rect x="10.2" y="18.6" width="9.2" height="1.7" rx=".6" fill="#9F1239"/>')
@@ -80,16 +85,28 @@
     }
     if (!Array.isArray(saved)) saved = [];
     var byHref = {};
+    var savedSet = {};
     movable.forEach(function (item) { byHref[item.href] = item; });
+    saved.forEach(function (href) { if (byHref[href]) savedSet[href] = true; });
     var ordered = [];
     saved.forEach(function (href) {
-      if (byHref[href]) {
-        ordered.push(byHref[href]);
-        delete byHref[href];
-      }
+      if (byHref[href]) ordered.push(byHref[href]);
     });
-    movable.forEach(function (item) {
-      if (byHref[item.href]) ordered.push(item);
+    movable.forEach(function (item, index) {
+      if (savedSet[item.href]) return;
+      var insertAt = ordered.length;
+      for (var i = index - 1; i >= 0; i -= 1) {
+        var prevHref = movable[i].href;
+        var prevIndex = -1;
+        for (var j = 0; j < ordered.length; j += 1) {
+          if (ordered[j].href === prevHref) prevIndex = j;
+        }
+        if (prevIndex >= 0) {
+          insertAt = prevIndex + 1;
+          break;
+        }
+      }
+      ordered.splice(insertAt, 0, item);
     });
     return ordered;
   }

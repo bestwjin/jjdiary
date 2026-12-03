@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full antialiased">
+<head>
+  <script>try{var root=document.documentElement;function wantDark(){var t=localStorage.getItem("theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)}function applyTheme(){root.classList.toggle("theme-dark",wantDark())}applyTheme();new MutationObserver(function(){if(root.classList.contains("theme-dark")!==wantDark())applyTheme()}).observe(root,{attributes:true,attributeFilter:["class"]})}catch(e){}</script>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>메모 - 내 다이어리</title>
+  <link rel="stylesheet" href="/_next/static/chunks/101054-68iv1y.css"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/favicon.ico?v=3" type="image/x-icon"/>
+</head>
+<body class="min-h-full">
+  <main class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div class="memo-page" id="memo-page">
+      <aside class="memo-nav" aria-label="메모 폴더">
+        <button id="memo-new" class="memo-new" type="button">새 메모</button>
+        <nav id="memo-folders" class="memo-folders" aria-label="폴더"></nav>
+      </aside>
+      <section class="memo-list-pane" aria-label="메모 목록">
+        <div class="memo-list-head">
+          <div>
+            <h1 id="memo-list-title" class="memo-list-title">전체 메모</h1>
+            <p id="memo-count" class="memo-count">메모를 불러오는 중</p>
+          </div>
+          <input id="memo-search" class="memo-search" type="search" placeholder="제목·내용 검색" aria-label="메모 검색" autocomplete="off"/>
+        </div>
+        <p id="memo-error" class="memo-error" hidden></p>
+        <p id="memo-empty" class="memo-empty" hidden>아직 메모가 없습니다.</p>
+        <ul id="memo-list" class="memo-list"></ul>
+      </section>
+      <section class="memo-editor-pane" id="memo-editor-pane" aria-label="메모 편집">
+        <button id="memo-back" class="memo-back" type="button">목록</button>
+        <div id="memo-editor-empty" class="memo-editor-empty">
+          <div class="memo-editor-empty-mark" aria-hidden="true">✎</div>
+          <p>메모를 선택하거나 새 메모를 작성하세요</p>
+        </div>
+        <form id="memo-editor" class="memo-editor" hidden>
+          <div class="memo-editor-bar">
+            <button id="memo-pin" class="ks-btn" type="button">고정</button>
+            <span id="memo-status" class="memo-status" role="status"></span>
+            <button id="memo-delete" class="ks-btn ks-btn-danger" type="button">삭제</button>
+          </div>
+          <input id="memo-title" class="memo-title" type="text" maxlength="200" placeholder="제목" autocomplete="off" aria-label="제목"/>
+          <label class="memo-folder-field">
+            <span>폴더</span>
+            <input id="memo-folder" type="text" maxlength="40" placeholder="폴더 이름" list="memo-folder-list" autocomplete="off"/>
+          </label>
+          <datalist id="memo-folder-list"></datalist>
+          <textarea id="memo-body" class="memo-body" maxlength="50000" placeholder="메모를 입력하세요" aria-label="내용"></textarea>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script src="/dock.js"></script>
+  <script src="/memos.js"></script>
+</body>
+</html>

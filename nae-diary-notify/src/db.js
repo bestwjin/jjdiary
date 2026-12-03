@@ -64,6 +64,19 @@ async function ensureTelegramOutboxTable(sql) {
     ON telegram_outbox (status, scheduled_at ASC)`;
 }
 
+async function ensureMemosTable(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS memos (
+    id BIGINT PRIMARY KEY,
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    folder TEXT NOT NULL DEFAULT '',
+    pinned BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS memos_list_idx ON memos (pinned DESC, updated_at DESC, id DESC)`;
+}
+
 async function ensureSchema(sql) {
   const root = globalThis;
   if (root.__diarySchemaReady) return;
@@ -76,6 +89,7 @@ async function ensureSchema(sql) {
         await sql`SELECT 1 FROM telegram_outbox LIMIT 1`;
         await sql`SELECT 1 FROM travel_trips LIMIT 1`;
         await sql`SELECT 1 FROM travel_stops LIMIT 1`;
+        await ensureMemosTable(sql);
         root.__diarySchemaReady = true;
         return;
       } catch {
@@ -189,6 +203,7 @@ async function ensureSchema(sql) {
       )`;
       await sql`CREATE INDEX IF NOT EXISTS travel_stops_trip_idx ON travel_stops (trip_id, stop_date, stop_time, id)`;
       await ensureTelegramOutboxTable(sql);
+      await ensureMemosTable(sql);
       root.__diarySchemaReady = true;
     })().catch((error) => {
       root.__diarySchema = null;
@@ -678,6 +693,79 @@ export async function deleteTravelStop(env, id) {
   if (!Number.isInteger(stopId)) return false;
   return withDb(env, async (sql) => {
     const rows = await sql`DELETE FROM travel_stops WHERE id = ${stopId} RETURNING id`;
+    return rows.length > 0;
+  });
+}
+
+export function cleanMemo(input) {
+  if (!input || typeof input !== "object") return null;
+  if (!Object.prototype.hasOwnProperty.call(input, "title") && !Object.prototype.hasOwnProperty.call(input, "body")) return null;
+  const title = String(input.title ?? "").trim().slice(0, 200);
+  const body = String(input.body ?? "").slice(0, 50000);
+  const folder = String(input.folder ?? "").trim().slice(0, 40);
+  const pinned = input.pinned === true || input.pinned === "true" || input.pinned === 1 || input.pinned === "1";
+  return { title, body, folder, pinned };
+}
+
+export function mapMemo(row) {
+  const pinned = row.pinned === true || row.pinned === "t" || row.pinned === "true" || row.pinned === 1;
+  const createdAt = row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at || "");
+  const updatedAt = row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at || createdAt);
+  return {
+    id: Number(row.id),
+    title: row.title || "",
+    body: row.body || "",
+    folder: row.folder || "",
+    pinned,
+    createdAt,
+    updatedAt,
+  };
+}
+
+export async function listMemos(env) {
+  return withDb(env, async (sql) => {
+    const rows = await sql`SELECT id, title, body, folder, pinned, created_at, updated_at FROM memos
+      ORDER BY pinned DESC, updated_at DESC, id DESC`;
+    return rows.map(mapMemo);
+  });
+}
+
+export async function createMemo(env, input) {
+  const memo = cleanMemo(input);
+  if (!memo) return null;
+  const id = Date.now();
+  return withDb(env, async (sql) => {
+    const rows = await sql`INSERT INTO memos (id, title, body, folder, pinned)
+      VALUES (${id}, ${memo.title}, ${memo.body}, ${memo.folder}, ${memo.pinned})
+      RETURNING id, title, body, folder, pinned, created_at, updated_at`;
+    return mapMemo(rows[0]);
+  });
+}
+
+export async function updateMemo(env, id, input) {
+  const memoId = Number(id);
+  if (!Number.isInteger(memoId) || !input || typeof input !== "object") return null;
+  return withDb(env, async (sql) => {
+    if (typeof input.pinned === "boolean" && input.title == null && input.body == null) {
+      const rows = await sql`UPDATE memos SET pinned = ${input.pinned}, updated_at = NOW() WHERE id = ${memoId}
+        RETURNING id, title, body, folder, pinned, created_at, updated_at`;
+      return rows[0] ? mapMemo(rows[0]) : null;
+    }
+    const memo = cleanMemo(input);
+    if (!memo) return null;
+    const rows = await sql`UPDATE memos
+      SET title = ${memo.title}, body = ${memo.body}, folder = ${memo.folder}, pinned = ${memo.pinned}, updated_at = NOW()
+      WHERE id = ${memoId}
+      RETURNING id, title, body, folder, pinned, created_at, updated_at`;
+    return rows[0] ? mapMemo(rows[0]) : null;
+  });
+}
+
+export async function deleteMemo(env, id) {
+  const memoId = Number(id);
+  if (!Number.isInteger(memoId)) return false;
+  return withDb(env, async (sql) => {
+    const rows = await sql`DELETE FROM memos WHERE id = ${memoId} RETURNING id`;
     return rows.length > 0;
   });
 }

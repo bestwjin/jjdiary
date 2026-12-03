@@ -83,11 +83,24 @@
             <button type="button" data-cmd="underline"><u>U</u></button>
             <button type="button" data-cmd="insertUnorderedList">목록</button>
             <button type="button" data-cmd="insertOrderedList">번호</button>
-            <label class="wysiwyg-color" title="글자 색">
-              <span class="wysiwyg-color-mark" aria-hidden="true">A</span>
-              <input id="todo-font-color" type="color" value="#dc2626" aria-label="글자 색"/>
-            </label>
+            <div class="wysiwyg-swatches" role="group" aria-label="글자 색">
+              <button type="button" class="wysiwyg-swatch" data-color="#dc2626" title="빨강" aria-label="빨강"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#f97316" title="주황" aria-label="주황"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#eab308" title="노랑" aria-label="노랑"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#84cc16" title="연두" aria-label="연두"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#16a34a" title="초록" aria-label="초록"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#06b6d4" title="하늘" aria-label="하늘"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#2563eb" title="파랑" aria-label="파랑"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#4f46e5" title="남색" aria-label="남색"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#9333ea" title="보라" aria-label="보라"></button>
+              <button type="button" class="wysiwyg-swatch" data-color="#db2777" title="분홍" aria-label="분홍"></button>
+            </div>
             <button type="button" id="todo-font-color-reset" title="글자 색 기본값">기본색</button>
+            <label class="wysiwyg-color" title="글자 배경색">
+              <span class="wysiwyg-bg-mark" aria-hidden="true">A</span>
+              <input id="todo-font-bg" type="color" value="#fde68a" aria-label="글자 배경색"/>
+            </label>
+            <button type="button" id="todo-font-bg-reset" title="글자 배경색 지우기">배경없음</button>
           </div>
           <div id="todo-work" class="todo-work" contenteditable="true" data-placeholder="작업 내용을 입력하세요"></div>
         </div>

@@ -817,6 +817,23 @@
     return match ? normalizeCssColor(match[1]) : "";
   }
 
+  function extractBgColor(el) {
+    var style = el.getAttribute("style") || "";
+    var match = style.match(/(?:^|;)\s*background-color\s*:\s*([^;]+)/i);
+    if (!match) match = style.match(/(?:^|;)\s*background\s*:\s*([^;]+)/i);
+    if (!match) return "";
+    var value = match[1].trim();
+    if (/^(transparent|inherit|initial|unset)$/i.test(value)) return "";
+    return normalizeCssColor(value);
+  }
+
+  function paintEditorStyle(el, color, background) {
+    var parts = [];
+    if (color) parts.push("color:" + color);
+    if (background) parts.push("background-color:" + background);
+    if (parts.length) el.setAttribute("style", parts.join(";"));
+  }
+
   function editorHtml(value) {
     var text = String(value || "");
     if (!text.trim()) return "";
@@ -836,11 +853,12 @@
           return;
         }
         var color = extractTextColor(child);
+        var background = extractBgColor(child);
         Array.from(child.attributes).forEach(function (attr) { child.removeAttribute(attr.name); });
-        if (child.tagName === "FONT" || (child.tagName === "SPAN" && !color)) {
-          var span = child.tagName === "FONT" ? doc.createElement("span") : null;
+        if (child.tagName === "FONT" || (child.tagName === "SPAN" && !color && !background)) {
+          var span = child.tagName === "FONT" && (color || background) ? doc.createElement("span") : null;
           if (span) {
-            if (color) span.setAttribute("style", "color:" + color);
+            paintEditorStyle(span, color, background);
             while (child.firstChild) span.appendChild(child.firstChild);
             child.replaceWith(span);
             clean(span);
@@ -850,7 +868,7 @@
           child.remove();
           return;
         }
-        if (color) child.setAttribute("style", "color:" + color);
+        if (color || background) paintEditorStyle(child, color, background);
         clean(child);
       });
     }
@@ -1026,15 +1044,57 @@
     restoreEditorSelection();
     document.execCommand("styleWithCSS", false, true);
     document.execCommand("foreColor", false, value);
-    if (fontColorInput) fontColorInput.value = value;
-    if (fontColorSwatch) fontColorSwatch.style.borderBottomColor = value;
+    document.querySelectorAll(".wysiwyg-swatch").forEach(function (button) {
+      var on = normalizeCssColor(button.getAttribute("data-color")) === value;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
 
-  var fontColorInput = document.getElementById("todo-font-color");
+  function applyFontBackground(color) {
+    var value = normalizeCssColor(color);
+    if (!value) return;
+    restoreEditorSelection();
+    document.execCommand("styleWithCSS", false, true);
+    document.execCommand("hiliteColor", false, value);
+    if (fontBgInput) fontBgInput.value = value;
+    if (fontBgSwatch) fontBgSwatch.style.backgroundColor = value;
+  }
+
+  function clearFontBackground() {
+    restoreEditorSelection();
+    var selection = window.getSelection();
+    var range = selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    if (range && !range.collapsed) {
+      workInput.querySelectorAll("span, font").forEach(function (el) {
+        var style = el.getAttribute("style") || "";
+        if (!/background/i.test(style)) return;
+        try {
+          if (!range.intersectsNode(el)) return;
+        } catch (err) {
+          return;
+        }
+        var color = extractTextColor(el);
+        el.removeAttribute("style");
+        if (color) el.setAttribute("style", "color:" + color);
+        if (el.tagName === "SPAN" && !el.getAttribute("style")) {
+          var parent = el.parentNode;
+          while (el.firstChild) parent.insertBefore(el.firstChild, el);
+          el.remove();
+        }
+      });
+    }
+    restoreEditorSelection();
+    document.execCommand("styleWithCSS", false, true);
+    document.execCommand("hiliteColor", false, "transparent");
+  }
+
   var fontColorReset = document.getElementById("todo-font-color-reset");
-  var fontColorSwatch = document.querySelector(".wysiwyg-color-mark");
-  if (fontColorSwatch && fontColorInput) {
-    fontColorSwatch.style.borderBottomColor = fontColorInput.value || "#dc2626";
+  var fontBgInput = document.getElementById("todo-font-bg");
+  var fontBgReset = document.getElementById("todo-font-bg-reset");
+  var fontBgSwatch = document.querySelector(".wysiwyg-bg-mark");
+  if (fontBgSwatch && fontBgInput) {
+    fontBgSwatch.style.backgroundColor = fontBgInput.value || "#fde68a";
   }
 
   document.querySelectorAll(".wysiwyg-bar button[data-cmd]").forEach(function (button) {
@@ -1044,17 +1104,15 @@
     });
   });
 
-  if (fontColorInput) {
-    fontColorInput.addEventListener("mousedown", function () {
+  document.querySelectorAll(".wysiwyg-swatch").forEach(function (button) {
+    button.addEventListener("mousedown", function (event) {
+      event.preventDefault();
       captureEditorSelection();
     });
-    fontColorInput.addEventListener("input", function () {
-      applyFontColor(fontColorInput.value);
+    button.addEventListener("click", function () {
+      applyFontColor(button.getAttribute("data-color"));
     });
-    fontColorInput.addEventListener("change", function () {
-      applyFontColor(fontColorInput.value);
-    });
-  }
+  });
   if (fontColorReset) {
     fontColorReset.addEventListener("mousedown", function (event) {
       event.preventDefault();
@@ -1063,6 +1121,24 @@
     fontColorReset.addEventListener("click", function () {
       applyFontColor("#2a3160");
     });
+  }
+  if (fontBgInput) {
+    fontBgInput.addEventListener("mousedown", function () {
+      captureEditorSelection();
+    });
+    fontBgInput.addEventListener("input", function () {
+      applyFontBackground(fontBgInput.value);
+    });
+    fontBgInput.addEventListener("change", function () {
+      applyFontBackground(fontBgInput.value);
+    });
+  }
+  if (fontBgReset) {
+    fontBgReset.addEventListener("mousedown", function (event) {
+      event.preventDefault();
+      captureEditorSelection();
+    });
+    fontBgReset.addEventListener("click", clearFontBackground);
   }
 
   var selectionCopyButton = null;
