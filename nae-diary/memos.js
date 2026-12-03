@@ -299,7 +299,7 @@
     if (!id) return;
     var current = findMemo(id);
     if (current && sameMemo(current, payload)) {
-      if (selectedId === id) setStatus(formatWhen(current.updatedAt || current.createdAt));
+      if (selectedId === id) setStatus("저장됨 · " + formatWhen(current.updatedAt || current.createdAt));
       return;
     }
     if (selectedId === id) setStatus("저장 중");
@@ -455,6 +455,71 @@
   folderInput.addEventListener("change", scheduleSave);
   bodyInput.addEventListener("input", scheduleSave);
   searchInput.addEventListener("input", function () { renderList(visibleMemos()); });
+
+  var COL_COOKIE = "memoCols";
+  var colRoot = document.documentElement;
+
+  function columnWidth(name, fallback) {
+    var value = parseFloat(getComputedStyle(page).getPropertyValue(name));
+    return isFinite(value) && value > 0 ? value : fallback;
+  }
+
+  function limitColumn(which, width) {
+    var pageWidth = page.getBoundingClientRect().width;
+    var nav = which === "nav" ? width : columnWidth("--memo-nav", 220);
+    var list = which === "list" ? width : columnWidth("--memo-list", 320);
+    var handles = 20;
+    var detailMin = 240;
+    if (which === "nav") {
+      var navMax = pageWidth - list - detailMin - handles;
+      return Math.round(Math.max(148, Math.min(navMax, width)));
+    }
+    var listMax = pageWidth - nav - detailMin - handles;
+    return Math.round(Math.max(200, Math.min(listMax, width)));
+  }
+
+  function writeColumnCookie() {
+    var nav = Math.round(columnWidth("--memo-nav", 220));
+    var list = Math.round(columnWidth("--memo-list", 320));
+    document.cookie = COL_COOKIE + "=" + encodeURIComponent(nav + "," + list) + "; path=/; max-age=31536000; SameSite=Lax";
+  }
+
+  document.querySelectorAll(".memo-split").forEach(function (handle) {
+    handle.addEventListener("pointerdown", function (event) {
+      if (window.matchMedia("(max-width:860px)").matches) return;
+      if (event.button !== 0) return;
+      event.preventDefault();
+      var which = handle.getAttribute("data-split") === "list" ? "list" : "nav";
+      var prop = which === "nav" ? "--memo-nav" : "--memo-list";
+      var startX = event.clientX;
+      var startW = columnWidth(prop, which === "nav" ? 220 : 320);
+      handle.classList.add("is-active");
+      page.classList.add("is-resizing");
+      handle.setPointerCapture(event.pointerId);
+      function move(ev) {
+        var next = limitColumn(which, startW + ev.clientX - startX);
+        colRoot.style.setProperty(prop, next + "px");
+      }
+      function end() {
+        handle.classList.remove("is-active");
+        page.classList.remove("is-resizing");
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", end);
+        handle.removeEventListener("pointercancel", end);
+        writeColumnCookie();
+      }
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+    });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (event.key.toLowerCase() !== "s") return;
+    event.preventDefault();
+    if (!selectedId || editor.hidden) return;
+    flushNow();
+  });
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") flushNow();
   });

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/_next/static/chunks/101054-68iv1y.css"/>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
   <link rel="icon" href="/favicon.ico?v=3" type="image/x-icon"/>
+  <script>try{var m=document.cookie.match(/(?:^|; )memoCols=([^;]*)/);if(m){var p=decodeURIComponent(m[1]).split(",");var nav=Number(p[0]),list=Number(p[1]);if(nav>=148&&nav<=640)document.documentElement.style.setProperty("--memo-nav",nav+"px");if(list>=200&&list<=840)document.documentElement.style.setProperty("--memo-list",list+"px")}}catch(e){}</script>
 </head>
 <body class="min-h-full">
   <main class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
@@ -16,6 +17,7 @@
         <button id="memo-new" class="memo-new" type="button">새 메모</button>
         <nav id="memo-folders" class="memo-folders" aria-label="폴더"></nav>
       </aside>
+      <div class="memo-split" data-split="nav" role="separator" aria-orientation="vertical" aria-label="새 메모 칸 너비" title="끌어서 너비 조절"></div>
       <section class="memo-list-pane" aria-label="메모 목록">
         <div class="memo-list-head">
           <div>
@@ -28,6 +30,7 @@
         <p id="memo-empty" class="memo-empty" hidden>아직 메모가 없습니다.</p>
         <ul id="memo-list" class="memo-list"></ul>
       </section>
+      <div class="memo-split" data-split="list" role="separator" aria-orientation="vertical" aria-label="목록 칸 너비" title="끌어서 너비 조절"></div>
       <section class="memo-editor-pane" id="memo-editor-pane" aria-label="메모 편집">
         <button id="memo-back" class="memo-back" type="button">목록</button>
         <div id="memo-editor-empty" class="memo-editor-empty">
