@@ -23,6 +23,7 @@
           <div class="todo-filter-block">
             <h2 class="todo-filter-title">메뉴</h2>
             <nav id="settings-nav" class="settings-nav-list" role="tablist" aria-label="설정 항목">
+              <button type="button" class="settings-nav-item" role="tab" aria-selected="false" data-panel="menus">메뉴 노출</button>
               <button type="button" class="settings-nav-item is-on" role="tab" aria-selected="true" data-panel="holiday">공휴일 연동</button>
               <button type="button" class="settings-nav-item" role="tab" aria-selected="false" data-panel="telegram">텔레그램 연동</button>
               <button type="button" class="settings-nav-item" role="tab" aria-selected="false" data-panel="telegram-send">텔레그램 발송</button>
@@ -32,6 +33,16 @@
           </div>
         </aside>
         <section class="settings-main-pane" aria-label="설정 상세">
+          <section class="settings-panel settings-card" data-panel="menus" role="tabpanel" aria-labelledby="settings-menus-title" hidden>
+            <div class="settings-card-head">
+              <h2 id="settings-menus-title">메뉴 노출</h2>
+            </div>
+            <div class="settings-card-body">
+              <p class="settings-help">대분류 메뉴를 켜거나 끌 수 있습니다. 홈과 설정은 항상 표시되며, 변경은 바로 적용됩니다.</p>
+              <ul id="settings-menu-list" class="menu-visibility-list"></ul>
+            </div>
+          </section>
+
           <section class="settings-panel settings-card" data-panel="holiday" role="tabpanel" aria-labelledby="settings-holiday-title">
             <div class="settings-card-head">
               <h2 id="settings-holiday-title">공휴일 연동</h2>

@@ -1159,3 +1159,9 @@ html.theme-dark .memo-split:hover::before,html.theme-dark .memo-page.is-resizing
   html.theme-dark .memo-folder{background:#1c2238}
   html.theme-dark .memo-back{background:rgba(252,211,77,.14);color:#fcd34d}
 }
+.menu-visibility-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.menu-visibility-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e4e7f2;border-radius:12px;background:#f8fafc}
+.menu-visibility-name{font-size:14px;font-weight:700;color:#1e293b}
+.menu-visibility-item .settings-check{margin:0;flex:none}
+html.theme-dark .menu-visibility-item{background:#12162a;border-color:rgba(255,255,255,.1)}
+html.theme-dark .menu-visibility-name{color:#e8ebff}

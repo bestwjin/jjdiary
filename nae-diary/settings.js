@@ -26,6 +26,8 @@
   var ok = document.getElementById("settings-ok");
   var nav = document.getElementById("settings-nav");
   var panels = Array.prototype.slice.call(document.querySelectorAll(".settings-panel[data-panel]"));
+  var menuList = document.getElementById("settings-menu-list");
+  var MENU_HIDDEN_KEY = "dockHidden";
   var providers = ["daum", "works", "naver", "gmail"];
   var STATUS_LABEL = {
     pending: "예약",
@@ -232,6 +234,54 @@
     });
   }
 
+  function readHiddenMenus() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(MENU_HIDDEN_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeHiddenMenus(hrefs) {
+    localStorage.setItem(MENU_HIDDEN_KEY, JSON.stringify(hrefs));
+    window.dispatchEvent(new Event("dock-visibility"));
+  }
+
+  function renderMenuVisibility() {
+    if (!menuList) return;
+    var menus = window.NAE_DOCK_MENUS || [];
+    var hidden = {};
+    readHiddenMenus().forEach(function (href) { hidden[href] = true; });
+    menuList.innerHTML = "";
+    menus.forEach(function (item) {
+      if (!item || item.href === "/settings") return;
+      var li = document.createElement("li");
+      li.className = "menu-visibility-item";
+      var name = document.createElement("span");
+      name.className = "menu-visibility-name";
+      name.textContent = item.label;
+      var label = document.createElement("label");
+      label.className = "settings-check";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !hidden[item.href];
+      var caption = document.createElement("span");
+      caption.textContent = "노출";
+      label.appendChild(input);
+      label.appendChild(caption);
+      input.addEventListener("change", function () {
+        var next = readHiddenMenus().filter(function (href) { return href !== item.href; });
+        if (!input.checked) next.push(item.href);
+        writeHiddenMenus(next);
+        showOk(input.checked ? item.label + " 메뉴를 표시합니다." : item.label + " 메뉴를 숨겼습니다.");
+      });
+      li.appendChild(name);
+      li.appendChild(label);
+      menuList.appendChild(li);
+    });
+  }
+
   function showPanel(id) {
     panels.forEach(function (panel) {
       panel.hidden = panel.getAttribute("data-panel") !== id;
@@ -364,6 +414,7 @@
 
   telegramNotifyTime.value = "10:00";
   syncScheduleFields();
+  renderMenuVisibility();
 
   var initialPanel = "holiday";
   try {

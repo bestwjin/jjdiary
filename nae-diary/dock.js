@@ -76,6 +76,27 @@
     return path || "/";
   }
 
+  var HIDDEN_KEY = "dockHidden";
+
+  function hiddenHrefs() {
+    var saved = [];
+    try {
+      saved = JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]");
+    } catch (error) {
+      saved = [];
+    }
+    if (!Array.isArray(saved)) saved = [];
+    var set = {};
+    saved.forEach(function (href) {
+      if (href && href !== "/" && href !== "/settings") set[href] = true;
+    });
+    return set;
+  }
+
+  function isMenuHidden(href) {
+    return Boolean(hiddenHrefs()[href]);
+  }
+
   function orderedMovable() {
     var saved = [];
     try {
@@ -335,11 +356,39 @@
   }
 
   function saveOrder(nav) {
-    var hrefs = [];
+    var visible = [];
     nav.querySelectorAll(".mac-dock-item[draggable='true']").forEach(function (el) {
-      hrefs.push(el.getAttribute("href"));
+      visible.push(el.getAttribute("href"));
     });
-    localStorage.setItem("dockOrder", JSON.stringify(hrefs));
+    var prev = [];
+    try {
+      prev = JSON.parse(localStorage.getItem("dockOrder") || "[]");
+    } catch (error) {
+      prev = [];
+    }
+    if (!Array.isArray(prev)) prev = [];
+    var known = {};
+    movable.forEach(function (item) { known[item.href] = true; });
+    var seen = {};
+    var base = [];
+    prev.forEach(function (href) {
+      if (known[href] && !seen[href]) {
+        base.push(href);
+        seen[href] = true;
+      }
+    });
+    movable.forEach(function (item) {
+      if (!seen[item.href]) base.push(item.href);
+    });
+    var hidden = hiddenHrefs();
+    var index = 0;
+    var merged = base.map(function (href) {
+      if (hidden[href]) return href;
+      var next = visible[index];
+      index += 1;
+      return next || href;
+    });
+    localStorage.setItem("dockOrder", JSON.stringify(merged));
   }
 
   function enableDrag(nav) {
@@ -419,6 +468,7 @@
     rule.className = "mac-dock-rule";
     nav.appendChild(rule);
     orderedMovable().forEach(function (item) {
+      if (isMenuHidden(item.href)) return;
       nav.appendChild(createItem(item, path, true));
     });
     enableDrag(nav);
@@ -493,10 +543,21 @@
     else refreshMailBadgeFromStorage();
   }
 
+  function rebuild() {
+    var bar = document.querySelector(".mac-dock-bar");
+    if (bar) bar.remove();
+    mount();
+  }
+
+  window.NAE_DOCK_MENUS = movable.map(function (item) {
+    return { href: item.href, label: item.label };
+  });
+
   mount();
   new MutationObserver(function () {
     mount();
   }).observe(document.body, { childList: true });
+  window.addEventListener("dock-visibility", rebuild);
   new MutationObserver(function () {
     var button = document.getElementById("theme-toggle");
     if (button) paintThemeButton(button);
@@ -506,6 +567,7 @@
   window.addEventListener("mail-badge-clear", clearMailBadge);
   window.addEventListener("storage", function (event) {
     if (event.key === MAIL_BADGE_KEY) refreshMailBadgeFromStorage();
+    if (event.key === HIDDEN_KEY) rebuild();
   });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) refreshMailBadgeFromStorage();
