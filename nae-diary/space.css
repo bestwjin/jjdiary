@@ -1,0 +1,187 @@
+:root {
+  --space-bg: #f5f5fb;
+  --space-panel: #fff;
+  --space-side: #fff;
+  --space-line: #e7e6f1;
+  --space-muted: #686a84;
+  --space-accent: #6951d6;
+  --space-wash: #ece8ff;
+}
+html.theme-dark {
+  --space-bg: #0b0d18;
+  --space-panel: #151827;
+  --space-side: #101320;
+  --space-line: #262a3d;
+  --space-muted: #a0a7c1;
+  --space-accent: #b8a6ff;
+  --space-wash: #2c284c;
+}
+html body:not(.daily) main.bg-gradient-to-br {
+  background: var(--space-bg) !important;
+}
+html
+  body
+  :is(
+    .settings-card,
+    .mail-list-pane,
+    .mail-detail-pane,
+    .card-board,
+    .card-side,
+    .dash-zone,
+    .todo-row:not(.is-open),
+    .memo-list-pane,
+    .memo-editor-pane
+  ) {
+  background-color: var(--space-panel);
+  border-color: var(--space-line);
+}
+html body .ks-btn.ks-btn-primary {
+  background: #7259d8;
+  color: white;
+  border-color: transparent;
+  border-radius: 10px;
+}
+html.theme-dark body .ks-btn.ks-btn-primary {
+  background: #bba8ff;
+  color: #20183e;
+}
+html body .ks-btn.ks-btn-primary:hover {
+  filter: brightness(1.1);
+}
+html body:not(.daily) main {
+  font-family: Pretendard, "Malgun Gothic", sans-serif;
+}
+html body .mac-dock-bar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  width: 76px;
+  z-index: 100;
+  background: var(--space-side);
+  border-right: 1px solid var(--space-line);
+  box-sizing: border-box;
+}
+html body #mac-dock {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 18px 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  box-sizing: border-box;
+  box-shadow: none;
+  transform: none;
+}
+#mac-dock:before {
+  content: "✦";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 3px 0 19px;
+  background: linear-gradient(130deg, #b49dff, #8963f4);
+  color: white;
+  font-size: 22px;
+  border-radius: 10px;
+  box-shadow: inset 7px 0 #7054c7;
+}
+html #mac-dock :is(.mac-dock-item, .mac-dock-theme) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--space-muted);
+  border-radius: 12px;
+  box-shadow: none;
+  cursor: pointer;
+}
+html #mac-dock :is(.mac-dock-icon, svg) {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+html #mac-dock :is(.mac-dock-item, .mac-dock-theme):is([aria-current="page"], :hover, :focus-visible) {
+  background: var(--space-wash);
+  color: var(--space-accent);
+}
+html #mac-dock :is(.mac-dock-rule, .mac-tip),
+#mac-dock .mac-dock-item:after,
+html body.daily #mac-dock #theme-toggle,
+html body .mac-dock-bar .mac-dock-arrow {
+  display: none;
+}
+html #mac-dock .mac-dock-theme {
+  margin-top: auto;
+}
+#mac-dock .mac-dock-badge:not([hidden]) {
+  display: block;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff728f;
+}
+@media (min-width: 761px) {
+  html body:not(.daily) {
+    padding-left: 76px;
+  }
+}
+@media (max-width: 760px) {
+  html body .mac-dock-bar {
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(66px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1px solid var(--space-line);
+  }
+  html body #mac-dock {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    gap: 5px;
+    padding: 0 6px;
+    scroll-snap-type: none;
+  }
+  #mac-dock:before {
+    display: none;
+  }
+  html #mac-dock .mac-dock-theme {
+    margin: 0;
+  }
+  html body .mac-dock-bar .mac-dock-arrow:not([hidden]) {
+    position: static;
+    display: grid;
+    place-items: center;
+    flex: 0 0 25px;
+    height: 42px;
+    transform: none;
+    color: var(--space-muted);
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  html body .mac-dock-bar .mac-dock-arrow svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mac-dock-arrow.is-off {
+    opacity: 0.32;
+  }
+}

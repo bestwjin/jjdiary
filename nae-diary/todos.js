@@ -1250,7 +1250,18 @@
 
   renderFileEditor([]);
 
-  load().catch(function () {
+  load().then(function () {
+    var params = new URLSearchParams(location.search);
+    if (params.has("new")) return openCreate();
+    var id = Number(params.get("id"));
+    var index = todos.findIndex(function (todo) { return todo.id === id; });
+    if (index < 0) return;
+    filterAllPeriod = true;
+    render();
+    var editor = list.children[index].querySelector(".todo-edit");
+    startEdit(todos[index], editor);
+    editor.scrollIntoView({ block: "center" });
+  }).catch(function () {
     showError("할일 목록을 불러오지 못했습니다.");
     render();
   });

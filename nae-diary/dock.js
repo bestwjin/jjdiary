@@ -9,64 +9,62 @@
   var MAIL_NOTIFIED_KEY = "mailDockNotifiedAt";
   var MAIL_CHECK_MS = 10 * 60 * 1000;
 
-  var appIcon = function (id, from, to, glyph) {
-    return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="6" y1="2" x2="26" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#' + id + ')"/>' + glyph + "</svg>";
-  };
+  var style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "/space.css?v=space1";
+  document.head.appendChild(style);
+  var symbols = {
+  "/": "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z",
+  "/schools": "M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7",
+  "/calendar": "M3 6h18v15H3z M3 11h18M8 3v5m8-5v5M8 16h.2m4 0h.2",
+  "/todos": "M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10M8 11l4 4 9-11",
+  "/memos": "M14 21H5q-2 0-2-2V5q0-2 2-2h14q2 0 2 2v9l-7 7v-5q0-2 2-2h5M8 8h8M8 12h4",
+  "/schedule": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2",
+  "/travel": "M21 3Q19 1 14 7L4 6 2 8l9 4-5 6-3-1-1 1 5 4 1-1-1-2 6-5 4 8 2-2-1-10Q23 5 21 3Z",
+  "/cards": "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM2 10h20M6 15h4",
+  "/mail": "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 7l9 6 9-6",
+  "/settings": "M4 7h6m4 0h6M4 17h10m4 0h2M14 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0"
+};
   var home = {
     href: "/",
     label: "홈",
-    icon: appIcon("dock-home", "#FF6B2C", "#C0124A", '<path fill="#fff" d="M7.4 15.5 16 8.2l8.6 7.3V23.4c0 .6-.5 1.1-1.1 1.1H8.5c-.6 0-1.1-.5-1.1-1.1V15.5z"/><rect x="14.2" y="18.4" width="3.6" height="6.1" rx="1.2" fill="#9F1239"/>')
   };
   var movable = [
     {
       href: "/schools",
       label: "학교 정보",
-      icon: appIcon("dock-school", "#A855F7", "#312E81", '<path fill="#fff" d="M6.2 14.2 16 8.2l9.8 6H6.2z"/><rect x="8" y="14.4" width="16" height="8.6" rx="1.6" fill="#fff"/><circle cx="11.4" cy="17.6" r="1.05" fill="#4C1D95"/><circle cx="20.6" cy="17.6" r="1.05" fill="#4C1D95"/><rect x="14.5" y="17.2" width="3" height="5.8" rx="1" fill="#4C1D95"/>')
     },
     {
       href: "/calendar",
       label: "입학설명회 일정",
-      icon: appIcon("dock-cal", "#22D3EE", "#1D4ED8", '<rect x="8" y="9.2" width="16" height="14" rx="2.6" fill="#fff"/><rect x="11" y="6.6" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.2" y="6.6" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="12.4" cy="16.2" r="1.05" fill="#1E3A8A"/><circle cx="16" cy="16.2" r="1.05" fill="#1E3A8A"/><circle cx="19.6" cy="16.2" r="1.05" fill="#1E3A8A"/>')
     },
     {
       href: "/todos",
       label: "할일 목록",
-      icon: appIcon("dock-todo", "#FACC15", "#047857", '<g transform="rotate(-42 16 16)"><rect x="13.1" y="5.4" width="5.8" height="15.2" rx="1.2" fill="#fff"/><rect x="13.1" y="5.4" width="5.8" height="3.4" rx="1.2" fill="#FDE047"/><path d="M13.1 18.4h5.8L16 24.4z" fill="#fff"/></g>')
     },
     {
       href: "/memos",
       label: "메모",
-      icon: appIcon("dock-memo", "#FBBF24", "#B45309", '<rect x="8.2" y="6.6" width="15.6" height="18.6" rx="2.2" fill="#fff"/><path fill="#FDE68A" d="M16.6 6.6h7.2v7.2H18.2c-.9 0-1.6-.7-1.6-1.6V6.6z"/><path fill="#F59E0B" d="M16.6 6.6v5.6c0 .9.7 1.6 1.6 1.6h5.6"/><rect x="11" y="16.2" width="8" height="1.5" rx=".7" fill="#D97706"/><rect x="11" y="19.2" width="5.6" height="1.5" rx=".7" fill="#D97706"/>')
     },
     {
       href: "/schedule",
       label: "스케쥴관리",
-      icon: appIcon("dock-sched", "#FB7185", "#9F1239", '<rect x="7.2" y="8.4" width="17.6" height="15.2" rx="2.6" fill="#fff"/><rect x="7.2" y="8.4" width="17.6" height="4.4" fill="#FFE4E6"/><rect x="11" y="6.2" width="1.7" height="3.8" rx=".8" fill="#fff"/><rect x="19.3" y="6.2" width="1.7" height="3.8" rx=".8" fill="#fff"/><rect x="10.2" y="15.4" width="5.2" height="1.7" rx=".6" fill="#9F1239"/><rect x="10.2" y="18.6" width="9.2" height="1.7" rx=".6" fill="#9F1239"/>')
     },
     {
       href: "/travel",
       label: "여행계획",
-      icon: appIcon("dock-travel", "#FB923C", "#C2410C", '<rect x="12.2" y="7.2" width="7.6" height="3.6" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="8" y="10.2" width="16" height="13.4" rx="2.2" fill="#fff"/><rect x="8" y="14.8" width="16" height="2.2" fill="#FDBA74"/><rect x="14.4" y="14.2" width="3.2" height="3.4" rx=".7" fill="#C2410C"/>')
     },
     {
       href: "/cards",
       label: "법카사용",
-      icon: appIcon("dock-card", "#34D399", "#065F46", '<rect x="6.5" y="10" width="19" height="12.5" rx="2.4" fill="#fff"/><rect x="6.5" y="13.2" width="19" height="3.2" fill="#A7F3D0"/><rect x="9" y="18.2" width="7" height="1.8" rx=".6" fill="#065F46"/><rect x="17.5" y="18.2" width="5" height="1.8" rx=".6" fill="#065F46"/>')
     },
     {
       href: "/mail",
       label: "메일",
-      icon: appIcon("dock-mail", "#38BDF8", "#0369A1", '<rect x="6.4" y="9.2" width="19.2" height="13.4" rx="2.4" fill="#fff"/><path fill="#BAE6FD" d="M6.4 11.2 16 17.4 25.6 11.2V10.8c0-.9-.7-1.6-1.6-1.6H8c-.9 0-1.6.7-1.6 1.6v.4z"/><path fill="none" stroke="#0369A1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.4 11.4 16 17.2l8.6-5.8"/>')
     },
     {
       href: "/settings",
       label: "설정",
-      icon: appIcon(
-        "dock-settings",
-        "#5BA3A8",
-        "#2A5A60",
-        '<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 4)"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g>'
-      )
     },
   ];
 
@@ -141,7 +139,8 @@
     if (draggable) el.draggable = true;
     var icon = document.createElement("span");
     icon.className = "mac-dock-icon";
-    icon.innerHTML = item.icon;
+    el.title = item.label;
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="' + symbols[item.href] + '"/></svg>';
     icon.setAttribute("aria-hidden", "true");
     var tip = document.createElement("span");
     tip.className = "mac-tip";
@@ -445,6 +444,7 @@
     var button = document.createElement("button");
     button.type = "button";
     button.id = "theme-toggle";
+    button.title = "테마 전환";
     button.className = "mac-dock-theme";
     var icon = document.createElement("span");
     icon.className = "mac-dock-icon";
@@ -510,7 +510,7 @@
     function centerCurrent() {
       var current = nav.querySelector("[aria-current=page]");
       var mobile = window.matchMedia("(max-width:760px)").matches;
-      if (!mobile || !current) {
+      if (!mobile || !current || path === "/") {
         nav.style.paddingLeft = "";
         nav.style.paddingRight = "";
         return;
@@ -539,6 +539,7 @@
     bar.append(prev, nav, next);
     document.body.appendChild(bar);
     requestAnimationFrame(layoutDock);
+    style.addEventListener('load', layoutDock, { once: true });
     if (path === "/mail") clearMailBadge();
     else refreshMailBadgeFromStorage();
   }

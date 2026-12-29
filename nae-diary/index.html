@@ -1,28 +1,143 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko" class="h-full antialiased">
-<head>
-  <script>try{var root=document.documentElement;function wantDark(){var t=localStorage.getItem("theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)}function applyTheme(){root.classList.toggle("theme-dark",wantDark())}applyTheme();new MutationObserver(function(){if(root.classList.contains("theme-dark")!==wantDark())applyTheme()}).observe(root,{attributes:true,attributeFilter:["class"]})}catch(e){}</script>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <title>내 다이어리</title>
-  <meta name="description" content="내 할일과 관련된 일들을 모아놓는 다이어리"/>
-  <link rel="stylesheet" href="/_next/static/chunks/101054-68iv1y.css"/>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
-  <link rel="icon" href="/favicon.ico?v=3" type="image/x-icon"/>
-</head>
-<body class="min-h-full">
-  <main class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-    <div class="container todo-page mx-auto px-4 py-8" style="flex:1;display:flex;flex-direction:column;width:100%">
-      <div class="todo-head">
-        <h1 class="todo-heading text-gray-800 dark:text-white">내 다이어리</h1>
-        <p id="home-count" class="text-gray-600 dark:text-gray-300">할일을 불러오는 중</p>
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      try {
+        var root = document.documentElement;
+        function wantDark() {
+          var t = localStorage.getItem("theme");
+          return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches);
+        }
+        function applyTheme() {
+          root.classList.toggle("theme-dark", wantDark());
+        }
+        applyTheme();
+        new MutationObserver(function () {
+          if (root.classList.contains("theme-dark") !== wantDark()) applyTheme();
+        }).observe(root, { attributes: true, attributeFilter: ["class"] });
+      } catch (e) {}
+    </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>내 다이어리</title>
+    <meta name="description" content="내 할일과 관련된 일들을 모아놓는 다이어리" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/daily.css?v=space1" />
+  </head>
+  <body class="daily">
+    <main>
+      <div class="wrap">
+        <header>
+          <h1>내 다이어리<small>DAILY SPACE</small></h1>
+          <div class="tools">
+            <button data-i="search" aria-label="검색" title="검색" id="search"></button
+            ><button id="theme" aria-label="테마 전환" title="테마 전환"></button
+            ><a class="avatar" href="/widgets" title="위젯 보기" aria-label="위젯 보기"
+              ><i data-i="chart"></i
+            ></a>
+          </div>
+        </header>
+        <div class="hero">
+          <canvas id="sky"></canvas>
+          <div class="greet">
+            <p id="date"></p>
+            <div class="hello" id="hello"></div>
+            <p><span id="left">할 일을 불러오는 중…</span></p>
+            <button id="focus" disabled>
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path d="M5 3Q5 1 7 2L18 9Q19 10 18 11L7 18Q5 19 5 17Z" /></svg
+              ><span id="focusLabel">집중 모드</span>
+            </button>
+          </div>
+          <div class="clock">
+            <svg viewBox="0 0 120 120" id="dial"></svg>
+            <div>
+              <div class="time" id="time"></div>
+              <div class="zone">서울 · KST</div>
+            </div>
+          </div>
+        </div>
+        <div id="status" role="alert" hidden></div>
+        <div class="grid">
+          <div class="column">
+            <section id="tasks">
+              <div class="row">
+                <h2><i data-i="tasks"></i>할 일 <span class="count" id="count"></span></h2>
+                <button class="primary" id="add"><i data-i="plus"></i>할 일 추가</button>
+              </div>
+              <div class="tabs" id="tabs">
+                <button class="active">전체</button><button>높음</button><button>진행 중</button
+                ><button>완료</button
+                ><button id="sort" title="최신순 정렬" aria-label="최신순 정렬" data-i="sort"></button>
+              </div>
+              <div id="list"></div>
+              <a class="more" href="/todos">할 일 전체 보기 →</a>
+            </section>
+            <section id="projects">
+              <h2><i data-i="chart"></i>태그별 진행률</h2>
+              <div id="bars"></div>
+            </section>
+          </div>
+          <div class="column">
+            <section id="calendar">
+              <div class="datebar">
+                <h2 id="month"></h2>
+                <div class="tools">
+                  <button id="prev" aria-label="이전 달" data-i="prev"></button
+                  ><button class="small" id="today">오늘</button
+                  ><button id="next" aria-label="다음 달" data-i="next"></button>
+                </div>
+              </div>
+              <div id="week" class="week"></div>
+              <div class="events">
+                <div class="row">
+                  <h2 id="eventTitle"></h2>
+                  <button class="small" data-i="plus" aria-label="일정 추가" id="newEvent"></button>
+                </div>
+                <div id="events"></div>
+                <a class="more" href="/schedule">일정 전체 보기 →</a>
+              </div>
+            </section>
+            <section id="notes">
+              <div class="row">
+                <h2><i data-i="note"></i>최근 메모</h2>
+                <button class="small" id="newNote" aria-label="메모 추가" data-i="plus"></button>
+              </div>
+              <div id="memo"></div>
+              <a class="more" href="/memos">메모 전체 보기 →</a>
+            </section>
+          </div>
+        </div>
+        <footer><a href="/widgets">위젯 보기</a></footer>
       </div>
-      <p id="home-error" class="text-sm mb-4" style="color:#dc2626" hidden></p>
-      <p id="home-empty" class="text-gray-500 dark:text-gray-400" hidden>남은 할일이 없습니다.</p>
-      <div id="home-board" hidden></div>
-    </div>
-  </main>
-  <script src="/dock.js"></script>
-  <script src="/home.js"></script>
-</body>
+    </main>
+    <dialog id="popup">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button aria-label="닫기" id="close" data-i="close"></button>
+      </div>
+      <form id="form"></form>
+    </dialog>
+    <dialog id="focusDialog" aria-label="집중 모드">
+      <canvas id="focusSky"></canvas>
+      <button id="back">← 다이어리로</button>
+      <div class="session">
+        <p id="sessionState"></p>
+        <select id="pick" aria-label="집중할 할 일"></select>
+        <div id="timerRing"><span id="timer"></span></div>
+        <div id="lengths">
+          <button value="15">15분</button><button value="25" class="active">25분</button
+          ><button value="50">50분</button>
+        </div>
+        <div class="controls"><button id="reset">초기화</button><button id="run">집중 시작</button></div>
+        <button id="finish">✓ 할 일 완료</button>
+      </div>
+    </dialog>
+    <script src="/landscape.js?v=space1"></script>
+    <script src="/dock.js?v=space1"></script>
+    <script src="/daily.js?v=space1"></script>
+    <script src="/focus.js?v=space1"></script>
+    <script src="/home.js?v=space1"></script>
+  </body>
 </html>

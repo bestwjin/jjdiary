@@ -716,6 +716,11 @@
 
   load().then(function () {
     loadHolidays();
+    var params = new URLSearchParams(location.search);
+    var id = Number(params.get("id"));
+    var item = schedules.find(function (entry) { return entry.id === id; });
+    var date = item ? item.date : params.get("date");
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) openDay(date, item && item.id);
   }).catch(function () {
     showError("일정을 불러오지 못했습니다.");
     render();
