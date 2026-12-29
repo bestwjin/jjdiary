@@ -1,6 +1,6 @@
 (function () {
-  var API = "https://nae-diary-notify.jjinytm.workers.dev";
-  var headers = { "X-Diary-Sync": "575dc6f9f6eafc1d4246ca0c4991655e" };
+  var API = "/api";
+  var headers = {};
   if (document.body.classList.contains("daily")) {
     startDashboard(API, headers);
     return;

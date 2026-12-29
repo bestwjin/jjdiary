@@ -1,8 +1,7 @@
 (function () {
-  var MAIL_API = "https://nae-diary-notify.jjinytm.workers.dev";
+  var MAIL_API = "/api";
   var MAIL_HEADERS = {
     "Content-Type": "application/json",
-    "X-Diary-Sync": "575dc6f9f6eafc1d4246ca0c4991655e",
   };
   var MAIL_BADGE_KEY = "mailDockHasNew";
   var MAIL_VISIT_KEY = "mailDockClearedAt";
@@ -472,6 +471,14 @@
       nav.appendChild(createItem(item, path, true));
     });
     enableDrag(nav);
+    var logout=document.createElement("button");
+    logout.className="mac-dock-item diary-logout";
+    logout.type="button";
+    logout.setAttribute("aria-label","로그아웃");
+    logout.title="로그아웃";
+    logout.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M10 12h12m-5-5 5 5-5 5"/></svg>';
+    logout.addEventListener("click",window.diaryLogout);
+    nav.appendChild(logout);
     nav.appendChild(createThemeToggle());
     var bar = document.createElement("div");
     bar.className = "mac-dock-bar";

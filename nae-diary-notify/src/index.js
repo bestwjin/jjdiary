@@ -1,3 +1,5 @@
+import {checkLogin, DiaryAuth} from "./auth.js";
+export { DiaryAuth };
 import builtinEvents from "./builtin-events.json" with { type: "json" };
 import { cancelTelegramOutbox, createCardUsage, createEvent, createMail, createMemo, createSchedule, createTelegramOutbox, createTodo, createTravelStop, createTravelTrip, deleteCardUsage, deleteEvent, deleteMail, deleteMemo, deleteSchedule, deleteTodo, deleteTravelStop, deleteTravelTrip, getAppSettings, getTelegramConfig, importCardUsages, isDatabaseConfigured, listCardUsages, listEvents, listMail, listMemos, listSchedules, listTelegramOutbox, listTodos, listTravel, migrateEvents, syncMail, updateAppSettings, updateCardUsage, updateEvent, updateMail, updateMemo, updateSchedule, updateTodo, updateTravelStop, updateTravelTrip } from "./db.js";
 import { getHolidays } from "./holidays.js";
@@ -9,24 +11,10 @@ export { TelegramScheduler };
 
 const EVENTS_KEY = "events";
 
-function corsHeaders(request) {
-  const origin = request.headers.get("Origin") || "";
-  const allowed =
-    origin === "https://nae-diary.pages.dev" ||
-    origin.endsWith(".nae-diary.pages.dev") ||
-    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  return {
-    "Access-Control-Allow-Origin": allowed ? origin : "https://nae-diary.pages.dev",
-    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Diary-Sync",
-    Vary: "Origin",
-  };
-}
-
 function json(data, status, request) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(request) },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control":"private, no-store" },
   });
 }
 
@@ -51,10 +39,6 @@ async function loadSchedules(env) {
     console.error(error);
     return [];
   }
-}
-
-function authorized(request, env) {
-  return request.headers.get("X-Diary-Sync") === env.SYNC_TOKEN;
 }
 
 function dbError(error, request) {
@@ -118,7 +102,8 @@ export async function runReminder(env, today = kstToday(), options = {}) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
+    const denied = await checkLogin(request, env);
+    if (denied) return denied;
 
     if (url.pathname === "/events" && request.method === "GET") {
       try {
@@ -130,7 +115,6 @@ export default {
     }
 
     if (url.pathname === "/events" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -147,7 +131,6 @@ export default {
     }
 
     if (url.pathname === "/events/migrate" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -164,7 +147,6 @@ export default {
 
     const eventMatch = url.pathname.match(/^\/events\/(\d+)$/);
     if (eventMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           await deleteEvent(env, eventMatch[1]);
@@ -194,7 +176,6 @@ export default {
     }
 
     if (url.pathname === "/todos" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -212,7 +193,6 @@ export default {
 
     const todoMatch = url.pathname.match(/^\/todos\/(\d+)$/);
     if (todoMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           await deleteTodo(env, todoMatch[1]);
@@ -242,7 +222,6 @@ export default {
     }
 
     if (url.pathname === "/memos" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -260,7 +239,6 @@ export default {
 
     const memoMatch = url.pathname.match(/^\/memos\/(\d+)$/);
     if (memoMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           await deleteMemo(env, memoMatch[1]);
@@ -281,7 +259,6 @@ export default {
     }
 
     if (url.pathname === "/settings" && request.method === "GET") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         const settings = await getAppSettings(env);
         return json({ ok: true, settings }, 200, request);
@@ -291,7 +268,6 @@ export default {
     }
 
     if (url.pathname === "/settings" && request.method === "PUT") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -308,7 +284,6 @@ export default {
     }
 
     if (url.pathname === "/mail" && request.method === "GET") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         const folder = url.searchParams.get("folder") || "";
         const account = url.searchParams.get("account") || "";
@@ -320,7 +295,6 @@ export default {
     }
 
     if (url.pathname === "/mail" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -340,7 +314,6 @@ export default {
     }
 
     if (url.pathname === "/mail/sync" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         let body = {};
         try { body = await request.json(); } catch { body = {}; }
@@ -364,7 +337,6 @@ export default {
 
     const mailMatch = url.pathname.match(/^\/mail\/(\d+)$/);
     if (mailMatch && request.method === "PUT") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -384,7 +356,6 @@ export default {
     }
 
     if (mailMatch && request.method === "DELETE") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         const ok = await deleteMail(env, mailMatch[1]);
         if (!ok) return json({ ok: false }, 404, request);
@@ -415,7 +386,6 @@ export default {
     }
 
     if (url.pathname === "/schedules" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -441,7 +411,6 @@ export default {
     }
 
     if (url.pathname === "/travel" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -459,7 +428,6 @@ export default {
 
     const travelStopMatch = url.pathname.match(/^\/travel\/stops\/(\d+)$/);
     if (travelStopMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           const ok = await deleteTravelStop(env, travelStopMatch[1]);
@@ -482,7 +450,6 @@ export default {
 
     const travelStopCreate = url.pathname.match(/^\/travel\/trips\/(\d+)\/stops$/);
     if (travelStopCreate && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -500,7 +467,6 @@ export default {
 
     const travelTripMatch = url.pathname.match(/^\/travel\/trips\/(\d+)$/);
     if (travelTripMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           const ok = await deleteTravelTrip(env, travelTripMatch[1]);
@@ -523,7 +489,6 @@ export default {
 
     const scheduleMatch = url.pathname.match(/^\/schedules\/(\d+)$/);
     if (scheduleMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           await deleteSchedule(env, scheduleMatch[1]);
@@ -544,7 +509,6 @@ export default {
     }
 
     if (url.pathname === "/sync" && request.method === "POST") {
-      if (request.headers.get("X-Diary-Sync") !== env.SYNC_TOKEN) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -565,7 +529,6 @@ export default {
     }
 
     if (url.pathname === "/reminder/run" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       const today = url.searchParams.get("today") || kstToday();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return json({ ok: false }, 400, request);
       const force = url.searchParams.get("force") === "1";
@@ -584,7 +547,6 @@ export default {
     }
 
     if (url.pathname === "/cards" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -601,7 +563,6 @@ export default {
     }
 
     if (url.pathname === "/cards/import" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -618,7 +579,6 @@ export default {
 
     const cardMatch = url.pathname.match(/^\/cards\/(\d+)$/);
     if (cardMatch && (request.method === "PUT" || request.method === "DELETE")) {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         if (request.method === "DELETE") {
           await deleteCardUsage(env, cardMatch[1]);
@@ -639,7 +599,6 @@ export default {
     }
 
     if (url.pathname === "/telegram/outbox" && request.method === "GET") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         const items = await listTelegramOutbox(env);
         return json({ ok: true, items }, 200, request);
@@ -649,7 +608,6 @@ export default {
     }
 
     if (url.pathname === "/telegram/send" && request.method === "POST") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       let body;
       try {
         body = await request.json();
@@ -693,7 +651,6 @@ export default {
 
     const outboxMatch = url.pathname.match(/^\/telegram\/outbox\/(\d+)$/);
     if (outboxMatch && request.method === "DELETE") {
-      if (!authorized(request, env)) return json({ ok: false }, 401, request);
       try {
         const item = await cancelTelegramOutbox(env, outboxMatch[1]);
         if (!item) return json({ ok: false }, 404, request);

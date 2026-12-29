@@ -1,8 +1,7 @@
 (function () {
-  var API = "https://nae-diary-notify.jjinytm.workers.dev";
+  var API = "/api";
   var headers = {
     "Content-Type": "application/json",
-    "X-Diary-Sync": "575dc6f9f6eafc1d4246ca0c4991655e",
   };
   var FILTER_KEY = "memoFilter";
   var memos = [];

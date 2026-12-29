@@ -3,8 +3,6 @@ main = "src/index.js"
 compatibility_date = "2026-09-28"
 compatibility_flags = ["nodejs_compat"]
 
-[vars]
-SYNC_TOKEN = "575dc6f9f6eafc1d4246ca0c4991655e"
 
 # Supabase Postgres (Seoul / ap-northeast-2) connection string. Set with:
 # wrangler secret put DATABASE_URL
@@ -30,6 +28,14 @@ class_name = "TelegramScheduler"
 [[migrations]]
 tag = "v1-telegram-scheduler"
 new_sqlite_classes = ["TelegramScheduler"]
+
+[[durable_objects.bindings]]
+name = "DIARY_AUTH"
+class_name = "DiaryAuth"
+
+[[migrations]]
+tag = "v2-diary-auth"
+new_sqlite_classes = ["DiaryAuth"]
 
 [triggers]
 # 5분: 알림 / 10분: 메일 / 1분: 텔레그램 예약 백업(1초 단위는 Durable Object)

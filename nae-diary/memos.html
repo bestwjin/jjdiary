@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" class="h-full antialiased">
-<head>
+<head><script src="/session.js"></script>
   <script>try{var root=document.documentElement;function wantDark(){var t=localStorage.getItem("theme");return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)}function applyTheme(){root.classList.toggle("theme-dark",wantDark())}applyTheme();new MutationObserver(function(){if(root.classList.contains("theme-dark")!==wantDark())applyTheme()}).observe(root,{attributes:true,attributeFilter:["class"]})}catch(e){}</script>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -54,7 +54,7 @@
       </section>
     </div>
   </main>
-  <script src="/dock.js?v=space1"></script>
-  <script src="/memos.js"></script>
+  <script src="/dock.js?v=auth1"></script>
+  <script src="/memos.js?v=auth1"></script>
 </body>
 </html>

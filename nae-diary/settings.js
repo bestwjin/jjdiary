@@ -1,8 +1,7 @@
 (function () {
-  var API = "https://nae-diary-notify.jjinytm.workers.dev";
+  var API = "/api";
   var headers = {
     "Content-Type": "application/json",
-    "X-Diary-Sync": "575dc6f9f6eafc1d4246ca0c4991655e",
   };
   var holidayForm = document.getElementById("settings-holiday-form");
   var telegramForm = document.getElementById("settings-telegram-form");
@@ -429,3 +428,5 @@
     showError("설정을 불러오지 못했습니다.");
   });
 })();
+
+document.getElementById("logout").addEventListener("click",window.diaryLogout);
