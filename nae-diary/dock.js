@@ -284,8 +284,8 @@
 
     var options = {
       body: body,
-      icon: "/favicon.ico",
-      badge: "/favicon.ico",
+      icon: "/favicon.ico?v=planet1",
+      badge: "/favicon.ico?v=planet1",
       tag: "nae-diary-mail",
       renotify: true,
       data: { url: "/mail" },
