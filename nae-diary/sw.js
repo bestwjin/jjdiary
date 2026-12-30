@@ -54,8 +54,8 @@ self.addEventListener("push", function (event) {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: "/favicon.ico?v=planet1",
-      badge: "/favicon.ico?v=planet1",
+      icon: "/favicon.ico?v=jj-b3",
+      badge: "/favicon.ico?v=jj-b3",
       tag: "nae-diary-mail",
       renotify: true,
       data: { url: payload.url },
